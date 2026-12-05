@@ -25,9 +25,9 @@ For local development, `npm start` listens on `http://127.0.0.1:8080`. Leave `AL
 
 ## 3. Deploy to Vercel
 
-1. Create a separate Vercel project from this backend directory. Use Node.js 22 and Express framework detection. The entry point is `index.js`.
+1. Create a separate Vercel project from this backend directory. Use Node.js 22 and the Express framework preset. Vercel loads the default Express export in `src/app.js`. The local launcher `index.js` is used by `npm start`.
 2. In the backend project's production environment set `DATABASE_URL`, `DB_CA_BASE64` and `ALLOWED_ORIGINS`. For the existing website, the latter is `https://furniture-ochre-two.vercel.app`. Add any authorized preview origins as comma-separated exact origins, if required.
-3. Deploy and open `/api/health` on the deployed API URL. Expect `{"status":"ok"}` before updating the website. `database_unavailable` indicates connectivity or database configuration. `migration_required` indicates a reachable database that still needs the schema.
+3. Deploy and open `/` to confirm the Express process responds, then open `/api/health` on the same URL. Expect `{"status":"ok"}` before updating the website. `database_unavailable` indicates connectivity or database configuration. `migration_required` indicates a reachable database that still needs the schema.
 4. Set the backend URL as runtime `BACKEND_ORIGIN` in the frontend Vercel project, then deploy the frontend. The frontend gateway must be able to reach the API URL. If Vercel deployment protection is enabled for the API URL, use an API production deployment URL reachable by the gateway.
 5. Sign in to the frontend with the account created in step 2. Create branches under **Stores**, then assign managers in **Staff access**. Add the first furniture item with its opening quantity and branch.
 
@@ -46,3 +46,15 @@ A shared catalogue item or branch is archived only when stock is cleared and ope
 QR labels link to public product specifications. Staff with inventory access see selling price and stock for their authorized branch. Costs, movements, account details and other branches' stock are excluded from the public route. Sessions are server-side and use an HttpOnly cookie. Login only uses database accounts.
 
 The application does not import existing browser-local inventory. Enter opening stock as of your cutover date or import earlier records independently with a reconciled migration.
+
+## Updating the existing backend deployment
+
+Apply these files to the backend project rooted at the directory containing `package.json` and `vercel.json`, then redeploy the existing backend. Keep its current production environment variables. This patch requires no database migration or frontend redeployment.
+
+| Request | Expected result |
+| --- | --- |
+| `GET /` | HTTP 200 with `status: running` |
+| `GET /api/health` | HTTP 200 with `status: ok` when PostgreSQL and the schema are ready |
+| `GET /api/auth/me` without a session | HTTP 401 with an application JSON response |
+
+If `/api/health` returns HTTP 503, check the backend runtime logs. `DATABASE_URL_MISSING` or `DATABASE_URL_INVALID` points to the connection URL. `DB_CA_MISSING` or `DB_CA_INVALID` points to the certificate. A connection or TLS error means you should verify the PostgreSQL trusted sources, URL and certificate.

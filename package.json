@@ -1,13 +1,19 @@
 {
   "name": "sr-furniture-backend",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
-  "engines": {"node": "22.x"},
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env index.js",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.js",
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js"
   },
-  "dependencies": {"express": "^5.1.0", "pg": "^8.16.3", "zod": "^4.1.12"}
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "zod": "^4.1.12"
+  }
 }

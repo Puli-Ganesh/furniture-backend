@@ -80,6 +80,9 @@ export function createApp(database, options = {}) {
     next();
   });
   app.use(express.json({ limit: '48kb' }));
+  app.get('/', (req, res) => {
+    res.json({ service: 'sr-furniture-api', status: 'running', health: '/api/health' });
+  });
   app.get('/api/health', async (req, res) => {
     try {
       const { rows } = await useDb().query("SELECT to_regclass('furniture_ops.staff') IS NOT NULL AS ready");
@@ -454,3 +457,5 @@ export function createApp(database, options = {}) {
   });
   return app;
 }
+
+export default createApp();
